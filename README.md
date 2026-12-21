@@ -10,36 +10,39 @@ This project was born from a work of a subject in 3rd year of Computer Engineeri
 
 Este proyecto nace a partir de un trabajo de una asignatura en 3º de Ingeniería Informática. La idea principal del proyecto es mostrar de una forma simple como se puede realizar un tratamiento sobre las imágenes digitales. La idea original consistía en pequeños programas en Python que permitían realizar pequeñas operaciones pero muy importantes para este campo de la informática. Además de los programas originales, el siguiente paso a dar es realizar ejemplos explicado con Notebooks y a largo plazo realizar una interfaz gráfica que unifique todos los programas.
 
-## Before running
+## Quick start · Primeros pasos
 
-This proyect is made in [Python 3](https://www.python.org/downloads/), using principally the library [OpenCV](https://pypi.org/project/opencv-python/),  [NumPy](https://numpy.org/) and [Matplotlib](https://matplotlib.org/).
+Run these commands from the repository root in a Python 3 virtual environment.
+Ejecuta estos comandos desde la raíz del proyecto en un entorno virtual de Python 3.
 
-I recommend using a [virtual environment](https://docs.python.org/3/tutorial/venv.html) for using the proyect, you can find tutorials [here](https://docs.python.org/3/library/venv.html).
+```bash
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
 
-## Proyect dependencies
+## Otsu · Compare two exposures / Compara dos exposiciones
 
-- OpenCV
+Take two photos of the same scene under different lighting. Replace the sample
+filenames below with your own. Otsu chooses a threshold for each photo from
+its grayscale histogram. Pixels above that threshold appear white in the mask.
+Compare the two thresholds and check whether shadows merge with the subject.
 
-`pip install opencv-python`
+Fotografía la misma escena con dos iluminaciones distintas y sustituye los
+nombres del ejemplo por los de tus fotos. Otsu calcula un umbral para cada
+histograma de grises. Los píxeles que superan el umbral aparecen en blanco.
+Compara los umbrales y observa si las sombras se confunden con el objeto.
 
-- NumPy
+```bash
+python src/thresholding/otsu.py -i1 light.jpg -i2 shade.jpg -o comparison.png
+```
 
-`pip install numpy`
-
-- Matplotlib
-
-`pip install matplotlib`
-
-- argparse
-
-`pip install argparse`
+Use a new PNG filename for each run. Omit `-o` for the interactive view.
+Usa un nombre de PNG nuevo en cada ejecución. Omite `-o` para la vista interactiva.
 
 ## Notebooks
 
-### In addition to the scripts to run the programs, notebooks explaining how the app works are also available.
-
-- [Computing grayscaled histogram](https://github.com/AlbertoCanoD/DIT/blob/8cb7ec8a77ac5377820efd3eb4e662a662a683ab/notebooks/GrayHist.ipynb)
-- [Computing coloured histogram](https://github.com/AlbertoCanoD/DIT/blob/8651b28b26a30bb28a20d467b052800e61f21e49/notebooks/ColourHist.ipynb)
+- [Grayscale histogram](notebooks/GrayHist.ipynb)
+- [Color histogram](notebooks/ColourHist.ipynb)
 
 ## Future work
 
