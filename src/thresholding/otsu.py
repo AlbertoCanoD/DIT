@@ -11,69 +11,58 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.'''
 
-import numpy as np
-import cv2
-import matplotlib.pyplot as plt
 import argparse
+from pathlib import Path
 
-# To execute .\otsu.py -i1 IMAGEPATH -i2 IMAGEPATH
+import cv2
 
-# Argument parser.
-ap = argparse.ArgumentParser()
-ap.add_argument("-i1", "--image1", required=True,
-                help="Image path or name if in the same folder")
 
-ap.add_argument("-i2", "--image2", required=True,
-                help="Image path or name if in the same folder")
+def segment(image):
+    """Return Otsu's threshold and the binary mask for an 8-bit gray image."""
+    return cv2.threshold(image, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
 
-args = vars(ap.parse_args())
 
-# Read the image1
-image1 = cv2.imread(args["image1"], 0)
+def main():
+    parser = argparse.ArgumentParser(description="Compare two Otsu segmentations.")
+    parser.add_argument("-i1", "--image1", required=True, type=Path)
+    parser.add_argument("-i2", "--image2", required=True, type=Path)
+    parser.add_argument("-o", "--output", type=Path, help="Save a new PNG instead of opening a window")
+    args = parser.parse_args()
+    if args.output and args.output.suffix.lower() != ".png":
+        parser.error("Output must be a PNG file")
 
-# Check if not exist
-if image1 is None:
-    print("Image not found")
-    exit(0)
+    images = []
+    for path in (args.image1, args.image2):
+        image = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+        if image is None:
+            parser.error(f"Cannot read image: {path}")
+        images.append(image)
 
-# Read the image2
-image2 = cv2.imread(args["image2"], 0)
+    if args.output:
+        import matplotlib
+        matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
 
-# Check if not exist
-if image2 is None:
-    print("Image not found")
-    exit(0)
+    fig, rows = plt.subplots(2, 2, figsize=(9, 7), constrained_layout=True)
+    for index, (image, axes) in enumerate(zip(images, rows), start=1):
+        threshold, mask = segment(image)
+        axes[0].set_title(f"Imagen {index}")
+        axes[1].set_title(f"Otsu (T = {threshold:.0f})")
+        for axis, pixels in zip(axes, (image, mask)):
+            axis.imshow(pixels, cmap="gray", vmin=0, vmax=255, interpolation="nearest")
+            axis.set_axis_off()
 
-ret1, otsu1 = cv2.threshold(image1, 0, 255,
-                            cv2.THRESH_BINARY+cv2.THRESH_OTSU)
-ret2, otsu2 = cv2.threshold(image2, 0, 255,
-                            cv2.THRESH_BINARY+cv2.THRESH_OTSU)
+    if args.output:
+        try:
+            with args.output.open("xb") as stream:
+                fig.savefig(stream, format="png")
+        except OSError as error:
+            parser.error(str(error))
+        finally:
+            plt.close(fig)
+    else:
+        plt.show()
 
-# Image 1
-plt.subplot(2, 2, 1)
-plt.imshow(image1,  'gray')
-plt.title("Imagen 1")
-plt.xticks([]), plt.yticks([])
 
-# THRESH_OTSU image 1
-plt.subplot(2, 2, 2)
-plt.imshow(otsu1,  'gray')
-plt.title('THRESH_OTSU T=' + str(int(ret1)))
-plt.xticks([]), plt.yticks([])
-
-# Image 2
-plt.subplot(2, 2, 3)
-plt.imshow(image2, 'gray')
-plt.title('Imagen 2')
-plt.xticks([]), plt.yticks([])
-
-# # THRESH_OTSU image 2
-plt.subplot(2, 2, 4)
-plt.imshow(otsu2, 'gray')
-plt.title('THRESH_OTSU T=' + str(int(ret2)))
-plt.xticks([]), plt.yticks([])
-
-plt.show()
-
-cv2.waitKey(0)
-cv2.destroyAllWindows()
+if __name__ == "__main__":
+    main()
